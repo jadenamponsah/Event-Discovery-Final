@@ -20,10 +20,12 @@
 // ─────────────────────────────────────────────────────────────────────────────
 
 import { useState } from 'react'
+import { Routes, Route } from 'react-router-dom'
 import './index.css'
 import './App.css'
 
 import HomePage from './pages/HomePage'
+import Login from './pages/Login'
 import { SEED_EVENTS } from './data/seedData'
 
 // Icon imports from lucide-react
@@ -242,9 +244,10 @@ function Navbar({ currentPage, onNavigate, onCreateClick }) {
   )
 }
 
-// ── App (root component) ──────────────────────────────────────────────────────
+// ── MainShell (authenticated app content) ─────────────────────────────────────
+// Holds navbar + page state for the main app. Login is a separate route.
 
-export default function App() {
+function MainShell() {
 
   // Which page is currently showing
   const [currentPage, setCurrentPage] = useState('home')
@@ -395,5 +398,16 @@ export default function App() {
       )}
 
     </div>
+  )
+}
+
+// ── App (root component) ──────────────────────────────────────────────────────
+
+export default function App() {
+  return (
+    <Routes>
+      <Route path="/login" element={<Login />} />
+      <Route path="/*" element={<MainShell />} />
+    </Routes>
   )
 }

@@ -1,0 +1,95 @@
+.login {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 100vh;
+  padding: 32px 20px;
+  background:
+    radial-gradient(ellipse at 20% 0%, rgba(107, 87, 255, 0.12), transparent 50%),
+    radial-gradient(ellipse at 80% 100%, rgba(200, 80, 192, 0.1), transparent 45%),
+    var(--background);
+}
+
+.login-panel {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  width: 100%;
+  max-width: 360px;
+  text-align: left;
+}
+
+.login-brand {
+  font-weight: 800;
+  font-size: 1.05rem;
+  color: var(--foreground);
+  margin-bottom: 1.5rem;
+}
+
+.login h1 {
+  font-size: 1.75rem;
+  font-weight: 800;
+  color: var(--foreground);
+  margin: 0 0 1.5rem;
+  letter-spacing: -0.02em;
+}
+
+.login-form {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  width: 100%;
+}
+
+.login-field {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.login-field input {
+  font: inherit;
+  font-weight: 500;
+  padding: 12px 14px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: #fff;
+  color: var(--foreground);
+}
+
+.login-field input:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+
+.login-button {
+  font: inherit;
+  font-weight: 700;
+  padding: 12px 16px;
+  margin-top: 4px;
+  border-radius: 999px;
+  border: none;
+  color: #fff;
+  background: linear-gradient(135deg, #6B57FF, #C850C0);
+  cursor: pointer;
+  transition: opacity 0.2s, transform 0.2s;
+}
+
+.login-button:not(:disabled):hover {
+  opacity: 0.92;
+  transform: translateY(-1px);
+}
+
+.login-button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.login-button:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
