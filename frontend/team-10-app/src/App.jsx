@@ -24,9 +24,11 @@ import { Routes, Route } from 'react-router-dom'
 import './index.css'
 import './App.css'
 
+
 import HomePage from './pages/HomePage'
 import Login from './pages/Login'
 import { SEED_EVENTS } from './data/seedData'
+import CreateEventModal from './components/CreateEventModal'
 
 // Icon imports from lucide-react
 import {
@@ -274,6 +276,8 @@ function MainShell() {
   // Toast notification (the small message that appears after an action)
   const [toast, setToast] = useState(null)
 
+  const [showCreate, setShowCreate] = useState(false)
+
   // Navigate to a page and scroll to top
   const navigateTo = (page) => {
     setCurrentPage(page)
@@ -311,6 +315,8 @@ function MainShell() {
     setTimeout(() => setToast(null), 3000)
   }
 
+  
+
   // Handle new event created — prepend to front of events array
   const handleEventCreated = (newEvent) => {
     setEvents((prev) => [newEvent, ...prev])
@@ -329,7 +335,7 @@ function MainShell() {
       <Navbar
         currentPage={currentPage}
         onNavigate={navigateTo}
-        onCreateClick={() => showToast('Create Event coming soon!')}
+        onCreateClick={() => setShowCreate(true)}
       />
 
       {/* Page content */}
@@ -396,6 +402,14 @@ function MainShell() {
           {toast}
         </div>
       )}
+
+      
+      <CreateEventModal
+        isOpen={showCreate}
+        onClose={() => setShowCreate(false)}
+        onEventCreated={handleEventCreated}
+      />
+      
 
     </div>
   )
