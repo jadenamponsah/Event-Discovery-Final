@@ -52,6 +52,7 @@ function Navbar({ currentPage, onNavigate, onCreateClick }) {
   const isActive = (label) => {
     if (label === 'Discover' && currentPage === 'home') return true
     if (label === 'My Events' && currentPage === 'my-events') return true
+    if (label === 'TBD' && currentPage === 'tbd') return true
     return false
   }
 
@@ -93,6 +94,7 @@ function Navbar({ currentPage, onNavigate, onCreateClick }) {
           {[
             { label: 'Discover',  page: 'home' },
             { label: 'My Events', page: 'my-events' },
+            { label: 'TBD', page: 'tbd' },
           ].map(({ label, page }) => (
             <button
               key={label}

@@ -45,6 +45,7 @@ export const FILTER_TABS = [
   { id: 'music',    label: 'Music' },
   { id: 'outdoors', label: 'Outdoors' },
   { id: 'gaming',   label: 'Gaming' },
+  {id: 'career',    label: 'Career'}
 ]
 
 // ── Seed Events ───────────────────────────────────────────────────────────────
@@ -182,6 +183,46 @@ export const SEED_EVENTS = [
     gradient: null,
     description: 'Opening reception for the spring student exhibition. Looking for one art enthusiast to explore the galleries and meet the student artists together.',
   },
+
+
+  { //New seed event
+    id: 107,
+    title: 'Career Fair',
+    organizer: 'Career Services',
+    organizerInitials: 'CS',
+    date: 'Mon, Nov 16',
+    time: '10:00 AM',
+    location: 'Student Union Ballroom',
+    locationDetail: 'Student Union, Level 2 — Ballroom.',
+    going: 120,
+    capacity: null,
+    category: 'career',
+    hot: true,
+    eventType: 'open',
+    image: 'https://images.unsplash.com/photo-1551836022-d5d88e9218df?w=600&h=400&fit=crop&auto=format',
+    gradient: null,
+    description: 'Meet potential employers and learn about career opportunities. Open to all students.',
+  },
+  {
+    id: 108,
+    title: 'Resume Workshop',
+    organizer: 'Career Services',
+    organizerInitials: 'CS',
+    date: 'Wed, Sept 16',
+    time: '2:00 PM',
+    location: 'Werth Tower',
+    locationDetail: 'Peter J. Werth Tower, Forum Room.',
+    going: 45,
+    capacity: null,
+    category: 'career',
+    hot: false,
+    eventType: 'open',
+    image: 'https://www.ed2go.com/common/images/1/17428.jpg',
+    gradient: null,
+    description: 'Learn how to craft a standout resume with guidance from Career Services. Open to all students.',
+  }
+
+  
 ]
 
 // ── Trending Section Data ─────────────────────────────────────────────────────
@@ -241,4 +282,7 @@ export const BROWSE_CATEGORIES = [
   { id: 'outdoors', label: 'Outdoors',     icon: '🌿',  count: 11, iconBg: '#E4FFF4', iconColor: '#0BAB64' },
   { id: 'gaming',   label: 'Gaming',       icon: '🎮',  count: 9,  iconBg: '#EEE4FF', iconColor: '#9B59B6' },
   { id: 'food',     label: 'Food & Drink', icon: '🍴',  count: 17, iconBg: '#FFF4E4', iconColor: '#f7971e' },
+  { id: 'career',  label: 'Career',      icon: '💼',  count: 12, iconBg: '#E4F0FF', iconColor: '#4158D0' },
 ]
+
+
