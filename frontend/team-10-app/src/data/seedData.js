@@ -24,10 +24,23 @@
 export const DEMO_USER = {
   name: 'Misbah',
   initials: 'MB',
+  netId: 'mib24001',
+  major: 'Computer Science',
+  graduatingYear: 2028,
+  status: 'Junior',
+  classes: ['CSE 2050', 'MATH 2210', 'ENGL 1007'],
   university: 'University of Connecticut',
   eventsThisWeek: 3,
   connections: 128,
 }
+
+export const STUDENT_STATUSES = [
+  'Freshman',
+  'Sophomore',
+  'Junior',
+  'Senior',
+  'Graduate',
+]
 
 // ── Filter Tabs ───────────────────────────────────────────────────────────────
 // The category chips shown in the hero section.
