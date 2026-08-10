@@ -20,13 +20,17 @@
 // ─────────────────────────────────────────────────────────────────────────────
 
 import { useState } from 'react'
+import { Routes, Route } from 'react-router-dom'
 import './index.css'
 import './App.css'
 
 
 import HomePage from './pages/HomePage'
+import Login from './pages/Login'
+import ProfilePage from './pages/ProfilePage'
 import { SEED_EVENTS } from './data/seedData'
 import CreateEventModal from './components/CreateEventModal'
+import { saveUser } from './api/userController'
 import { ChallengesSection } from './pages/HomePage';
 
 
@@ -45,13 +49,14 @@ import { DEMO_USER } from './data/seedData'
 // Defined here temporarily — we'll move it to its own file later.
 // Receives currentPage and navigation functions as props.
 
-function Navbar({ currentPage, onNavigate, onCreateClick }) {
+function Navbar({ currentPage, onNavigate, onCreateClick, user }) {
 
   // isActive: returns true if the given nav label matches current page.
   // Used to apply the highlighted style to the active nav link.
   const isActive = (label) => {
     if (label === 'Discover' && currentPage === 'home') return true
     if (label === 'My Events' && currentPage === 'my-events') return true
+    if (label === 'TBD' && currentPage === 'tbd') return true
     if (label === 'Challenges' && currentPage === 'challenges') return true
     return false
   }
@@ -95,6 +100,7 @@ function Navbar({ currentPage, onNavigate, onCreateClick }) {
             { label: 'Discover',  page: 'home' },
             { label: 'My Events', page: 'my-events' },
             { label: 'Challenges', page: 'challenges' },
+            { label: 'TBD', page: 'tbd' },
           ].map(({ label, page }) => (
             <button
               key={label}
@@ -202,23 +208,31 @@ function Navbar({ currentPage, onNavigate, onCreateClick }) {
             }} />
           </button>
 
-          {/* User avatar — shows initials */}
-          <div style={{
-            width: 36,
-            height: 36,
-            borderRadius: '50%',
-            background: 'linear-gradient(135deg, #6B57FF, #C850C0)',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            color: '#fff',
-            fontSize: '0.7rem',
-            fontWeight: 800,
-            cursor: 'pointer',
-            flexShrink: 0,
-          }}>
-            {DEMO_USER.initials}
-          </div>
+          {/* User avatar — opens profile */}
+          <button
+            type="button"
+            onClick={() => onNavigate('profile')}
+            aria-label="Open profile"
+            title="Profile"
+            style={{
+              width: 36,
+              height: 36,
+              borderRadius: '50%',
+              border: currentPage === 'profile' ? '2px solid #6B57FF' : 'none',
+              background: 'linear-gradient(135deg, #6B57FF, #C850C0)',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              color: '#fff',
+              fontSize: '0.7rem',
+              fontWeight: 800,
+              cursor: 'pointer',
+              flexShrink: 0,
+              padding: 0,
+            }}
+          >
+            {user.initials}
+          </button>
 
           {/* Create Event button */}
           <button
@@ -248,12 +262,16 @@ function Navbar({ currentPage, onNavigate, onCreateClick }) {
   )
 }
 
-// ── App (root component) ──────────────────────────────────────────────────────
+// ── MainShell (authenticated app content) ─────────────────────────────────────
+// Holds navbar + page state for the main app. Login is a separate route.
 
-export default function App() {
+function MainShell() {
 
   // Which page is currently showing
   const [currentPage, setCurrentPage] = useState('home')
+
+  // Logged-in user profile (NetID locked; major, year, status & classes editable)
+  const [profile, setProfile] = useState(DEMO_USER)
 
   // The master events list.
   // Starts with seed events.
@@ -310,13 +328,15 @@ export default function App() {
     })
   }
 
-  // Show a toast for 3 seconds then hide it
+  // Show a toast for 5 seconds then hide it
   const showToast = (message) => {
     setToast(message)
-    setTimeout(() => setToast(null), 3000)
+    setTimeout(() => setToast(null), 5000)
   }
 
-  
+
+
+
 
   // Handle new event created — prepend to front of events array
   const handleEventCreated = (newEvent) => {
@@ -329,6 +349,19 @@ export default function App() {
     console.log('Card clicked:', event.title)
   }
 
+  // Persist profile edits to the backend, then update local state
+  const handleProfileSave = async (updated) => {
+    try {
+      await saveUser(updated)
+      setProfile(updated)
+      showToast('Profile saved!')
+    } catch (err) {
+      console.error(err)
+      showToast(err.message || "Couldn't save profile")
+      throw err
+    }
+  }
+
   return (
     <div style={{ minHeight: '100vh', background: '#F8F7FF' }}>
 
@@ -337,6 +370,7 @@ export default function App() {
         currentPage={currentPage}
         onNavigate={navigateTo}
         onCreateClick={() => setShowCreate(true)}
+        user={profile}
       />
 
       {/* Page content */}
@@ -345,6 +379,13 @@ export default function App() {
           events={events}
           onViewAll={() => navigateTo('deck')}
           onCardClick={handleCardClick}
+        />
+      )}
+
+      {currentPage === 'profile' && (
+        <ProfilePage
+          profile={profile}
+          onSave={handleProfileSave}
         />
       )}
 
@@ -395,26 +436,39 @@ export default function App() {
           background: 'linear-gradient(135deg, #6B57FF, #C850C0)',
           color: '#fff',
           padding: '0.75rem 1.5rem',
-          borderRadius: 999,
+          borderRadius: 16,
           fontSize: '0.85rem',
           fontWeight: 700,
           boxShadow: '0 8px 32px rgba(107,87,255,0.35)',
           zIndex: 100,
           animation: 'fadeUp 0.2s ease both',
-          whiteSpace: 'nowrap',
+          maxWidth: 'min(90vw, 480px)',
+          textAlign: 'center',
+          wordBreak: 'break-word',
         }}>
           {toast}
         </div>
       )}
 
-      
+
       <CreateEventModal
         isOpen={showCreate}
         onClose={() => setShowCreate(false)}
         onEventCreated={handleEventCreated}
       />
-      
+
 
     </div>
+  )
+}
+
+// ── App (root component) ──────────────────────────────────────────────────────
+
+export default function App() {
+  return (
+    <Routes>
+      <Route path="/login" element={<Login />} />
+      <Route path="/*" element={<MainShell />} />
+    </Routes>
   )
 }
