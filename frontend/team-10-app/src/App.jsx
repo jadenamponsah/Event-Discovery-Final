@@ -19,7 +19,7 @@
 // in the closest common ancestor. That's App.jsx for this app.
 // ─────────────────────────────────────────────────────────────────────────────
 
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { Routes, Route } from 'react-router-dom'
 import './index.css'
 import './App.css'
@@ -276,7 +276,8 @@ function MainShell() {
   // The spread operator (...prev) "unpacks" the existing array.
   // [newEvent, ...prev] = [newEvent, event1, event2, ...]
   // This puts the new event at position 0 — the front of the feed.
-  const [events, setEvents] = useState(SEED_EVENTS)
+  const [events, setEvents] = useState([])
+  const [eventsLoading, setEventsLoading] = useState(true)
 
   // Set of event IDs the user has RSVP'd to.
   // We use a Set (not an array) because:
@@ -292,6 +293,136 @@ function MainShell() {
   const [toast, setToast] = useState(null)
 
   const [showCreate, setShowCreate] = useState(false)
+
+  // ── Fetch events from DynamoDB on app load ────────────────────────────────────
+// useEffect with an empty dependency array [] runs exactly once —
+// when the component first mounts (appears on screen).
+// This is the right place for API calls that load initial data.
+useEffect(() => {
+  const fetchEvents = async () => {
+    try {
+      const response = await fetch(
+        'https://ri7faw8fi1.execute-api.us-east-1.amazonaws.com/live/get-event',
+        {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            // after_datetime filters to only return future events.
+            // Math.floor(Date.now() / 1000) = current time in epoch seconds.
+            // .toString() because our Lambda stores start_time as a string.
+            after_datetime: Math.floor(Date.now() / 1000).toString()
+          })
+        }
+      )
+
+      const data = await response.json()
+      const rawEvents = data.events || []
+
+      // ── Field mapping ─────────────────────────────────────────────────────
+      // DynamoDB returns field names that don't match what our card
+      // components expect. This .map() translates between the two.
+      // Think of it as a translator between the backend language
+      // and the frontend language.
+      const mapped = rawEvents.map(e => {
+
+        // Convert epoch start_time string back into a readable date and time.
+        // parseInt() converts the string "1753916400" to the number 1753916400.
+        // Multiply by 1000 because JavaScript uses milliseconds, not seconds.
+        const dateObj = new Date(parseInt(e.start_time) * 1000)
+
+        const dateStr = dateObj.toLocaleDateString('en-US', {
+          weekday: 'short',
+          month: 'short',
+          day: 'numeric'
+        })
+        // Example output: "Wed, Jul 30"
+
+        const timeStr = dateObj.toLocaleTimeString('en-US', {
+          hour: 'numeric',
+          minute: '2-digit'
+        })
+        // Example output: "7:00 PM"
+
+        return {
+          // ── Identity ──────────────────────────────────────────────────────
+          id: e.id,
+
+          // ── Name fields ───────────────────────────────────────────────────
+          // DynamoDB: name → React card: title
+          title: e.name,
+
+          start_time: e.start_time,
+
+          // DynamoDB: owner → React card: organizer
+          // || 'Unknown' means: if owner is missing, use 'Unknown' as fallback
+          organizer: e.owner || 'Unknown',
+
+          // Generate initials from the owner's net_id for the avatar circle.
+          // .slice(0, 2) takes the first 2 characters. "mus23010" → "MU"
+          organizerInitials: (e.owner || 'UN').slice(0, 2).toUpperCase(),
+
+          // ── Content ───────────────────────────────────────────────────────
+          description: e.description || '',
+          location: e.location || '',
+          locationDetail: e.location || '',
+
+          // ── Date and time ─────────────────────────────────────────────────
+          date: dateStr,
+          time: timeStr,
+
+          // ── Attendance ────────────────────────────────────────────────────
+          // DynamoDB: accepted → React card: going
+          going: e.accepted || 0,
+          capacity: e.capacity || null,
+
+          // ── Category ──────────────────────────────────────────────────────
+          // DynamoDB: tags is an array ["social"]
+          // React card expects a single string: "social"
+          // [0] takes the first tag. || 'social' is the fallback.
+          category: (e.tags && e.tags[0]) || 'social',
+
+          // ── Event type ────────────────────────────────────────────────────
+          // DynamoDB: event_type → React card: eventType
+          eventType: e.event_type || 'open',
+
+          // ── Hot badge ─────────────────────────────────────────────────────
+          // No hot field in DB — auto-calculate based on attendance.
+          // Events with 50+ attendees get the 🔥 Hot badge.
+          hot: (e.accepted || 0) >= 50,
+
+          // ── Cover ─────────────────────────────────────────────────────────
+          // If the event has an image URL, use it.
+          // Otherwise fall back to gradient.
+          // || null means: if missing, explicitly set to null (not undefined).
+          image: e.image || null,
+          gradient: e.gradient || 'linear-gradient(145deg, #6B57FF 0%, #C850C0 100%)',
+        }
+      })
+
+      // Sort events by start_time ascending (soonest first).
+      // This mirrors how the seed events were ordered.
+      // parseInt() converts the string timestamp to a number for comparison.
+      mapped.sort((a, b) => parseInt(a.start_time) - parseInt(b.start_time))
+
+      setEvents(mapped)
+
+    } catch (err) {
+      // If the API call fails for any reason, log the error and
+      // fall back to seed events so the app doesn't show a blank screen.
+      console.error('Failed to fetch events:', err)
+      setEvents(SEED_EVENTS)
+    } finally {
+      // finally runs whether the fetch succeeded or failed.
+      // Always turn off the loading spinner.
+      setEventsLoading(false)
+    }
+  }
+
+  fetchEvents()
+}, [])
+// The empty [] means: run this effect exactly once when App mounts.
+// If you put [something] in the array, it would re-run whenever
+// that value changes. Empty = run once only.
 
   // Navigate to a page and scroll to top
   const navigateTo = (page) => {
@@ -369,11 +500,43 @@ function MainShell() {
 
       {/* Page content */}
       {currentPage === 'home' && (
-        <HomePage
-          events={events}
-          onViewAll={() => navigateTo('deck')}
-          onCardClick={handleCardClick}
-        />
+        eventsLoading ? (
+          <div style={{
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            height: '60vh',
+            flexDirection: 'column',
+            gap: '1rem',
+          }}>
+            <div style={{
+              width: 40,
+              height: 40,
+              borderRadius: '50%',
+              border: '3px solid #EEEDF8',
+              borderTop: '3px solid #6B57FF',
+              animation: 'spin 0.8s linear infinite',
+             }} />
+             <p style={{
+                color: '#7C7A9A',
+                fontSize: '0.9rem',
+                fontWeight: 600,
+                fontFamily: 'Plus Jakarta Sans, sans-serif',
+               }}>
+                Loading events...
+               </p>
+          </div>
+        ) : (
+          <HomePage
+            events={events}
+            onViewAll={() => navigateTo('deck')}
+            onCardClick={handleCardClick}
+            rsvped={rsvped}
+            requested={requested}
+            onRsvp={handleRsvp}
+            onRequest={handleRequest}
+          />
+        )
       )}
 
       {currentPage === 'profile' && (
