@@ -65,3 +65,169 @@ body {
     transform: translateY(0);
   }
 }
+
+/* Layout Grid */
+.challenges-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25 rem;
+  width: 50%
+}
+
+/* Challenge Card Styling */
+.challenge-card {
+  background: linear-gradient(135deg, #cb4cba 0%, #feb47b 100%); /* Example gradient */
+  border-radius: 16px;
+  padding: 1.25rem;
+  color: white;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.card-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.card-icon {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.points-badge {
+  background: rgba(255, 255, 255, 0.3);
+  padding: 0.25rem 0.5rem;
+  border-radius: 12px;
+  font-size: 0.85rem;
+  font-weight: bold;
+}
+
+/* Progress Bar */
+.progress-bar-bg {
+  width: 100%;
+  height: 8px;
+  background-color: rgba(255, 255, 255, 0.4);
+  border-radius: 4px;
+  overflow: hidden;
+  margin-top: 0.5rem;
+}
+
+.progress-bar-fill {
+  height: 100%;
+  background-color: #6b21a8; /* Distinct progress fill color */
+  transition: width 0.3s ease;
+}
+
+.progress-text {
+  font-size: 0.85rem;
+  font-weight: bold;
+  float: right;
+  margin-top: 0.25rem;
+}
+
+.rewards-section {
+  width: 100%;
+}
+
+.rewards-section h2 {
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: #1a1a2e;
+  margin-bottom: 1rem;
+}
+
+/* 2-Column Grid for Rewards Cards */
+.rewards-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 1rem;
+}
+
+/* Individual Reward Card */
+.reward-card {
+  position: relative;
+  background: #ffffff;
+  border-radius: 16px;
+  padding: 1rem;
+  border: 1px solid #f0f0f5;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.03);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+/* Points Badge in Top Corner */
+.reward-points {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  background: #fff3e0;
+  color: #e65100;
+  font-size: 0.75rem;
+  font-weight: 700;
+  padding: 0.2rem 0.5rem;
+  border-radius: 10px;
+}
+
+/* Header & Icon */
+.reward-card-header {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin-bottom: 0.75rem;
+}
+
+.trophy-icon {
+  width: 42px;
+  height: 42px;
+  background: #f4f4f9;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.4rem;
+}
+
+.trophy-info h3 {
+  font-size: 0.95rem;
+  font-weight: 700;
+  margin: 0;
+  color: #2b2b2b;
+}
+
+.completed-text {
+  font-size: 0.8rem;
+  color: #71717a;
+  margin: 0.1rem 0 0 0;
+}
+
+/* Coupon Inner Box */
+.reward-coupon-box {
+  display: flex;
+  justify-content: space-between; /* Spreads title to left, expiration to right */
+  align-items: center;
+  width: 100%;
+  padding: 0.5rem 0.75rem;
+}
+
+.coupon-details {
+  display: flex;
+  flex-direction: column;
+}
+
+.coupon-title {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: #3f51b5;
+}
+
+.coupon-expiry {
+  color: #a0a0ab;
+  font-size: 0.8rem;
+}

@@ -21,6 +21,12 @@
 //   onCardClick — called when an event card is clicked
 // ─────────────────────────────────────────────────────────────────────────────
 
+import React from 'react';
+import { chalData } from '../data/chalData';
+import  { ChallengeCard }  from "../components/ChallengeCard";
+import { MyRewards } from '../components/MyRewards';
+
+
 import { useState } from 'react'
 import HeroSection from '../components/HeroSection'
 import UpcomingEvents from '../components/UpcomingEvents'
@@ -138,3 +144,64 @@ export default function HomePage({ events, onViewAll, onCardClick }) {
     </div>
   )
 }
+
+
+
+export function ChallengesSection() {
+  // Calculates total user points across ALL completed challenges
+  const totalUserPoints = chalData.reduce((total, challenge) => {
+    let isComplete = false; //initial value of boolean
+    //Condition that checks to see if the requirements array has at least 1 sub-task,
+    //Also checks that requirements is not null or empty
+    if (challenge.requirements && challenge.requirements.length > 0) {
+      // Sum up required vs completed across all sub-goals for this challenge
+      const totalReq = challenge.requirements.reduce((sum, req) => sum + req.required, 0);
+      const totalCurr = challenge.requirements.reduce((sum, req) => sum + req.current, 0);
+      
+      //boolean that evaluates to true if the current total points
+      //is greater than the total points required
+      isComplete = totalCurr >= totalReq; 
+     //if a challenge does not use any sub-tasks, still proceed on to the isComplete boolean.                                     
+    } else if (challenge.current !== undefined && challenge.total !== undefined) {
+      isComplete = challenge.current >= challenge.total;
+    }
+
+    // If 100% complete, add this challenge's specific points (+500, +200, +250, or +0.)
+    if (isComplete) {
+      return total + (challenge.points || 0);
+    }
+
+    return total;
+  }, 0);
+  //A two column side-by-side CSS grid layout that displays the current challenges and rewards
+  return (
+    <div 
+      className="challenges-page-container" 
+      style={{ 
+        display: 'grid', 
+        gridTemplateColumns: '1fr 1fr', 
+        gap: '2rem', 
+        padding: '2rem',
+        alignItems: 'start' 
+      }}
+    >
+      {/* LEFT COLUMN */}
+      <div className="left-column">
+        <h2 style={{ marginBottom: '1rem', fontWeight: '700', fontSize: '1.5rem', color: '#0f172a' }}>
+          Current Challenges
+        </h2>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: '1.25rem' }}>
+          {chalData.map((challenge) => (
+            <ChallengeCard key={challenge.id} challenge={challenge} />
+          ))}
+        </div>
+      </div>
+
+      {/* RIGHT COLUMN */}
+      <div className="right-column">
+        <MyRewards userPoints={totalUserPoints} />
+      </div>
+    </div>
+  );
+}
+  

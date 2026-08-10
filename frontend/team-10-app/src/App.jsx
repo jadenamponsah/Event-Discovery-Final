@@ -27,6 +27,8 @@ import './App.css'
 import HomePage from './pages/HomePage'
 import { SEED_EVENTS } from './data/seedData'
 import CreateEventModal from './components/CreateEventModal'
+import { ChallengesSection } from './pages/HomePage';
+
 
 // Icon imports from lucide-react
 import {
@@ -50,7 +52,7 @@ function Navbar({ currentPage, onNavigate, onCreateClick }) {
   const isActive = (label) => {
     if (label === 'Discover' && currentPage === 'home') return true
     if (label === 'My Events' && currentPage === 'my-events') return true
-    if (label === 'TBD' && currentPage === 'tbd') return true
+    if (label === 'Challenges' && currentPage === 'challenges') return true
     return false
   }
 
@@ -92,7 +94,7 @@ function Navbar({ currentPage, onNavigate, onCreateClick }) {
           {[
             { label: 'Discover',  page: 'home' },
             { label: 'My Events', page: 'my-events' },
-            { label: 'TBD', page: 'tbd' },
+            { label: 'Challenges', page: 'challenges' },
           ].map(({ label, page }) => (
             <button
               key={label}
@@ -373,6 +375,9 @@ export default function App() {
             ← Back to home
           </button>
         </div>
+      )}
+      {currentPage === 'challenges' && (
+        <ChallengesSection />
       )}
 
       {/*
