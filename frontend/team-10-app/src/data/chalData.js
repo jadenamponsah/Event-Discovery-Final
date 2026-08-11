@@ -8,9 +8,9 @@ export const chalData = [
     points: 500,
     description: 'Attend 3 Sports, 1 Arts, 1 Academic event this month',
     requirements: [
-      { name: 'Sports', required: 3, current: 2 },
-      { name: 'Arts', required: 1, current: 0 },
-      { name: 'Academic', required: 1, current: 0 },
+      { name: 'Sports', required: 3, current: 3 },
+      { name: 'Arts', required: 1, current: 1 },
+      { name: 'Academic', required: 1, current: 1 },
     ],
   },
   {

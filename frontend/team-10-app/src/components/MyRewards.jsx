@@ -48,9 +48,16 @@ export function MyRewards({ userPoints = 0, onClaimReward }) {
                 {isUnlocked && (
                   <span 
                     className="right-arrow" 
-                    onClick={() => onClaimReward && onClaimReward(item)}
+                    //if a user clicks on a reward, they will see a message pop up that states
+                    //how many points they have left and confirming the reward transaction to card
+                    onClick={() => {
+                        const remainingPoints = userPoints - item.pointsRequired;
+                        alert(`This reward has been sent to your UConn OneCard! You have ${remainingPoints} points left.`);
+                        if (onClaimReward) onClaimReward(item);
+                    }}
                     style={{ cursor: 'pointer', fontSize: '1.5rem', color: '#6857FF' }}
                   >
+                    →
                   </span>
                 )}
               </div>
